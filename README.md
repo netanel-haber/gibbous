@@ -10,10 +10,10 @@ Pleasant GitHub
 - Hides buttons like Copilot and Workflows.
 - If you have a fork, the upstream repo links to it.
 - On repos you own, can push to, or forked, the sidebar loses topics, links, stats, Watch and Fork. Releases get a Tags panel next to them. Contributors and languages move to tabs next to README.
-- Repos where you have open pull requests get a My pull requests tab, first. The license, code of conduct, contributing and security tabs move into a ⋯ menu.
+- Repos where you have open pull requests show a My pull requests tab first. The license, code of conduct, contributing and security tabs move into a ⋯ menu.
 - Pull requests show a second +/− count that ignores whitespace, like `?w=1`. Click it to hide whitespace in the diff.
 - Each diff hunk gets a Viewed checkbox that folds it to its `@@` line. A later push that changes the hunk unfolds it. Works in Changes and in the classic Files view.
-- A link to a line in a diff GitHub didn't load (too large) loads it and scrolls to the line.
+- When a link points into a large diff that GitHub skipped, Gibbous loads the diff and scrolls to the line.
 - In pull request conversations, a quote links to the comment it quotes, and that comment links back.
 - Mermaid diagrams open in a lightbox. Scroll or double-click to zoom, drag to pan, Esc to close.
 
