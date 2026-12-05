@@ -24,24 +24,24 @@
   else.</p>
 
   <h2>What it reads</h2>
-  <p>On github.com it reads the page you're on, so it can change it. It also requests a few things from GitHub, with your login,
+  <p>On github.com it reads the page you're on, so it can change it. It also requests a few things from GitHub, signed in as you except for the search API,
   the way the page itself would:</p>
   <ul>
     <li>other GitHub pages: a repo's tags, whether you have a fork, comments GitHub collapsed;</li>
     <li>GitHub's search API (<code>api.github.com</code>), to find your open pull requests in a repo;</li>
     <li>a pull request's <code>.diff</code>, which GitHub serves from <code>patch-diff.githubusercontent.com</code>, to count
-    changed lines without whitespace.</li>
+    changed lines, ignoring whitespace.</li>
   </ul>
   <p>It also runs in the frame GitHub draws Mermaid diagrams in (<code>viewscreen.githubusercontent.com</code>), to zoom and pan
   them.</p>
 
   <h2>What it stores</h2>
   <p>It stores settings and a short-term cache in your browser only: in the extension's storage, with a copy in github.com's local
-  storage so pages load right.</p>
+  storage so pages look right from the start.</p>
   <ul>
     <li>whether it's on;</li>
     <li>the files and repos you hid, and the diff hunks you marked as viewed;</li>
-    <li>recent lookups, like whether you have a fork, and quote matches.</li>
+    <li>recent lookups, like whether you have a fork, and the comment you picked as a quote's source.</li>
   </ul>
   <p>Uninstalling deletes the extension's storage. The copy on github.com stays until you clear github.com's site data.</p>
 

@@ -2,8 +2,8 @@
 # their CSS) and nothing else, zipped and attached to the version's release; a version with no release yet gets one, its notes
 # the pull requests merged since the version before.
 # A push to main that changes manifest.json to a version with no tag yet tags it (v1.0.0, at that commit) and packages it; so does
-# a run by hand with no tag. A tag pushed by hand, or a run by hand with a tag, packages that tag. (This one workflow does both:
-# a tag it pushes itself would not start another.)
+# a run by hand with no tag. A tag pushed by hand, or a run by hand with a tag, packages that tag. (One workflow tags and
+# packages: a tag pushed by a workflow starts no workflow run.)
 name: Release
 
 on:

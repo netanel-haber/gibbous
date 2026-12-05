@@ -181,7 +181,7 @@ const readmeBox = state => state === "after" ? `
 const repositoryOverview = state => `
   <main class="repository-page overview">
     <section class="repository-title">
-      <div class="repository-identity"><span class="repo-logo">V</span><span><strong>orbit</strong><small>Public</small>${state === "after" ? "<em>forked in <u>netanel-haber/orbit</u></em>" : ""}</span></div>
+      <div class="repository-identity"><span class="repo-logo">V</span><span><strong>orbit</strong><small>Public</small>${state === "after" ? "<em>your fork: <u>netanel-haber/orbit</u></em>" : ""}</span></div>
       <div class="repo-actions"><span>${icon("heart", "sponsor-heart")} Sponsor</span>${state === "before" ? `<span>${icon("eye")} Watch ${counter(585)}</span><span>${icon("fork")} Fork ${counter("20.1k")}</span>` : ""}<span>${icon("star", "starred")} Starred ${counter("87.9k")}</span></div>
     </section>
     <div class="repository-columns">

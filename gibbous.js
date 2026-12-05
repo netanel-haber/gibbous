@@ -275,7 +275,7 @@ const html = (strings, ...values) => {
 
   // Rules for what the user has hidden are generated from the mirror and inserted before any
   // paint, so hidden files and repositories never appear even for a frame. The JS below still
-  // toggles the same classes; this stylesheet just gets there first.
+  // hides the same rows by class; this stylesheet just gets there first.
   const cssString = value => JSON.stringify(String(value));
   const firstPaintStyle = create("style", {id: "gibbous-first-paint"});
   const renderFirstPaintStyle = () => {
@@ -513,7 +513,7 @@ const html = (strings, ...values) => {
   // Lookups that run every frame are scoped to where their element lives, so their cost does not
   // grow with the page: a query that finds nothing visits every element, every diff line included.
   // Repository metadata is in <head>; the viewer and the repository tabs are in the global
-  // navigation, near the top of the page, found by its right-hand end.
+  // navigation, near the top of the page, found by its top-nav-right element.
   const metaContent = (root, name) => (root.head ?? root).querySelector(`meta[name="octolytics-dimension-${name}"]`)?.content;
   const topNavigation = () => document.querySelector('[data-testid="top-nav-right"]');
 
@@ -592,7 +592,7 @@ const html = (strings, ...values) => {
     }
   };
 
-  // A Tags panel beside Releases, shaped like its entry: the count, the newest tag, when it was made.
+  // A Tags panel beside Releases, laid out like it: the count, the newest tag, when it was made.
   const fetchPage = async url => {
     const response = await fetch(url, {credentials: "include"});
     if (!response.ok) throw new Error(`${url} returned ${response.status}`);
@@ -753,7 +753,7 @@ const html = (strings, ...values) => {
           credentials: "include",
           headers: {Accept: "text/html", "X-Requested-With": "XMLHttpRequest"},
         });
-        if (!response.ok) throw new Error(`GitHub returned ${response.status} for hidden comments.`);
+        if (!response.ok) throw new Error(`GitHub returned ${response.status}.`);
         timelineChunks.set(entry.more, collectTimeline(new DOMParser().parseFromString(await response.text(), "text/html").body));
         const chunks = Object.fromEntries(timelineChunks);
         void storageSet({quoteChunks: {version: 7, savedAt: Date.now(), chunks}}).catch(reportError);
@@ -780,7 +780,7 @@ const html = (strings, ...values) => {
       comments: comments.map(({text, quotes}) => ({text, quotes})),
     }), null);
     if (response?.error) throw new Error(response.error);
-    if (!response?.matches) throw new Error("Quote worker unavailable.");
+    if (!response?.matches) throw new Error("The background worker did not answer.");
     return response.matches.map(({replyIndex, quoteIndex, sourceIndices, sourceRates, fullSourceIndices}) => {
       const reply = comments[replyIndex];
       return {
@@ -1005,7 +1005,7 @@ const html = (strings, ...values) => {
         class: "Button Button--invisible Button--small gibbous-quote-button",
         "data-gibbous-quote-key": match.key,
         "aria-label": `${fullQuote ? "Full comment quoted; go" : "Go"} to ${upward ? "source comment" : "reply"} by @${comment.user}`,
-        title: fullQuote ? `Full comment quoted · @${comment.user}` : `${upward ? "Source:" : "Quoted by"} @${comment.user}`,
+        title: `${upward ? "Source:" : "Quoted by"} @${comment.user}${fullQuote ? " (full comment)" : ""}`,
       },
       upward ? {match, source, fullQuote} : {match, fullQuote},
     ));
@@ -1082,7 +1082,7 @@ const html = (strings, ...values) => {
       quoteError = "";
     } catch (error) {
       comments = visible;
-      quoteError = `Hidden comments unavailable — ${error.message}`;
+      quoteError = `Gibbous could not load hidden comments: ${error.message}`;
     }
     const matches = await findQuoteMatches(comments);
     if (quoteContextKey !== context.key) return;
@@ -1134,7 +1134,7 @@ const html = (strings, ...values) => {
       for (const blockquote of watching ? added(quotes) : document.querySelectorAll(quotes)) quoteObserver.observe(blockquote);
       return;
     }
-    // Comments the visitor loaded since we matched are free to fold in: no request needed.
+    // Comments the visitor loaded since we matched are matched too: no request needed.
     if (quoteSignature && added('.js-discussion :is([id^="issuecomment-"], form.ajax-pagination-form)').length) {
       const signature = timelineSignature();
       if (signature !== quoteSignature) {
@@ -1152,7 +1152,7 @@ const html = (strings, ...values) => {
       // The quote GitHub renders must still read as the one matched (it may have been edited).
       if (blockquote && (blockquote.dataset.gibbousQuote ??= quote) === quote) {
         const rail = mountQuoteRail(replyBody, "source", match.key, blockquote.getBoundingClientRect());
-        if (!sources.length) mountDisabledQuoteButton(rail, rateLimited || "Source not found (likely edited out)");
+        if (!sources.length) mountDisabledQuoteButton(rail, rateLimited || "Source not found");
         else {
           // A source found later, among collapsed comments, replaces the "not found" button.
           rail.querySelector(".gibbous-quote-missing")?.remove();
@@ -1215,7 +1215,7 @@ const html = (strings, ...values) => {
   // Pull requests: beside GitHub's +A −D, the count with whitespace ignored (?w=1), or the full
   // count when GitHub's own one is already ignoring whitespace. GitHub's counter is found by its
   // text, not its markup, and only used once its numbers equal the pull request's diff, so the
-  // counter never lands on another element or shows an older push.
+  // Gibbous counter never lands on another element or shows an older push.
   const diffstatPattern = /\+(\d[\d,]*)[−–-](\d[\d,]*)/;
   const whitespaceRequests = new Set();
   const swappedNumbers = new Set();
@@ -1290,7 +1290,7 @@ const html = (strings, ...values) => {
     swappedNumbers.clear();
   };
 
-  // Same type as GitHub's numbers, whatever its markup: copied from the rendered elements.
+  // Same text style as GitHub's numbers, whatever its markup: copied from the rendered elements.
   const copyStyle = (target, source, properties = ["font-family", "font-size", "line-height", "font-weight", "color"]) => {
     const computed = getComputedStyle(source);
     for (const property of properties) setStyle(target, property, computed.getPropertyValue(property));
@@ -1373,7 +1373,7 @@ const html = (strings, ...values) => {
       copyStyle(swapDeletions, host.minus);
       sync(swapAdditions, {text: `+${formatCount(counts.whitespaceAdditions)}`});
       sync(swapDeletions, {text: `−${formatCount(counts.whitespaceDeletions)}`});
-      sync(diffstatSwap, {title: "Lines changed with whitespace changes ignored, as in this diff"});
+      sync(diffstatSwap, {title: "Lines changed, ignoring whitespace, as in this diff"});
       for (const number of swappedNumbers) {
         if (number !== host.plus && number !== host.minus) number.removeAttribute("data-gibbous-diffstat-swapped");
       }
@@ -1384,8 +1384,8 @@ const html = (strings, ...values) => {
       }
       if (diffstatSwap.nextSibling !== host.plus) host.plus.before(diffstatSwap);
     } else restoreDiffstatNumbers();
-    // The counter shows whichever count GitHub's slot does not, and links to the other view of the
-    // diff being viewed (files, or changes in the new view); from the other tabs, to the files.
+    // The counter shows whichever count GitHub's slot does not. Its link toggles whitespace in the
+    // diff being viewed (files, or changes in the new view); from the other tabs, in the files.
     const ignoring = full && !swap;
     const onDiff = ["files", "changes"].includes(context.tab);
     const url = new URL(onDiff ? location.pathname + location.search : `/${context.nwo}/pull/${context.number}/files`, location.origin);
@@ -1395,7 +1395,7 @@ const html = (strings, ...values) => {
     sync(deletions, {text: `−${formatCount(ignoring ? counts.whitespaceDeletions : counts.deletions)}`});
     sync(whitespaceDiffstat, {
       href: url.pathname + url.search,
-      title: `${ignoring ? "Lines changed with whitespace changes ignored" : "Lines changed counting whitespace changes"}. `
+      title: `${ignoring ? "Lines changed, ignoring whitespace" : "Lines changed, counting whitespace"}. `
         + `Click to ${hiding ? "show" : "hide"} whitespace in the diff.`,
     });
     if (host.element.lastChild !== whitespaceDiffstat) host.element.append(whitespaceDiffstat);
@@ -1406,7 +1406,7 @@ const html = (strings, ...values) => {
   // it stay, as they are outside its @@ range. A hunk is known by its pull request, file and
   // changed lines, so a push that changes it shows it again, and one that only moves it does not.
   // Rows and buttons are tagged with their hunk once, as they are added; a click finds that hunk's
-  // by the tag and marks them viewed, so only they are restyled.
+  // rows and buttons by the tag and marks them viewed, so only they are restyled.
   const VIEWED_HUNK_LIMIT = 5000;
   let viewedHunks = new Set();
   // Clicks not yet stored: they win over what storage reports until their own write lands, so a
@@ -1444,14 +1444,14 @@ const html = (strings, ...values) => {
     return (value >>> 0).toString(36);
   };
 
-  // GitHub's file Viewed button, sized to the @@ row; the check shows once pressed.
+  // Looks like GitHub's file Viewed button, sized to the @@ row; the check shows once pressed.
   const createHunkButton = header => {
     const button = html`<button class="gibbous-hunk-viewed" type="button">
       <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><rect x="1.75" y="1.75" width="12.5" height="12.5" rx="1"></rect><path d="m4.75 8.25 2 2 4.5-4.5"></path></svg>
       Viewed
     </button>`;
     button.onclick = () => toggleViewedHunk(button.dataset.gibbousHunk, button.getAttribute("aria-pressed") !== "true");
-    // Kept from GitHub's grid, which handles clicks and keys in its cells.
+    // Events stop here: GitHub's grid handles clicks and keys in its cells.
     for (const type of ["click", "keydown"]) button.addEventListener(type, event => event.stopPropagation());
     (header.firstElementChild ?? header).append(button);
     return button;
@@ -1507,10 +1507,10 @@ const html = (strings, ...values) => {
 
   // A link into a diff GitHub left unloaded as too large (#diff-<file>, maybe with R932 or L10-L20):
   // the diff is loaded, and once its line is there, GitHub is made to select it as it would have,
-  // had the line existed when it first read the link: the classic view by following the link
-  // again, the Changes view (which on a hashchange only focuses the file) by a click on the line's
-  // number, and a shift-click on the last line of a range. Only a diff Gibbous loaded is touched;
-  // otherwise GitHub's own jump stands.
+  // had the line existed when it first read the link. In the classic view, the link is followed
+  // again. In the Changes view (which on a hashchange only focuses the file), the line's number
+  // is clicked, and the last line of a range is shift-clicked. Only a diff Gibbous loaded is
+  // touched; otherwise GitHub's own jump stands.
   let diffJump;
   const jumpIntoLargeDiff = () => {
     const hash = decodeURIComponent(location.hash.slice(1));
@@ -1550,8 +1550,8 @@ const html = (strings, ...values) => {
         click(number(match[2]), false);
         if (match[3]) click(number(match[3]), true);
       }
-      // Once GitHub's own scrolling has stopped (still for 10 frames, at most 2 seconds), unless
-      // the visitor has moved on by then.
+      // Scroll to the line once GitHub's own scrolling has stopped (still for 10 frames, at most 2
+      // seconds), unless the visitor has moved on by then.
       let moved = false;
       const move = () => moved = true;
       for (const type of ["wheel", "keydown", "pointerdown"]) addEventListener(type, move, {once: true, passive: true, capture: true});
@@ -1567,7 +1567,7 @@ const html = (strings, ...values) => {
   };
 
   // Top repositories, in the dashboard (new and classic) and in the global navigation drawer:
-  // the viewer's forks of listed repositories first, a fork shortcut beside each, a hide button on
+  // repositories the viewer has forked first, a shortcut to the fork beside each, a hide button on
   // every row, and the list expanded while there is room.
   const expandingRepositoryLists = new WeakSet();
   const repositoryExpansionAttempts = new WeakMap();
@@ -1659,7 +1659,7 @@ const html = (strings, ...values) => {
     for (const surface of topRepositorySurfaces()) void expandRepositoryList(surface);
   };
 
-  // Forks first, then the viewer's own repositories, then the rest, each in GitHub's order, by CSS
+  // Forked repositories first, then the viewer's own, then the rest, each in GitHub's order, by CSS
   // order so GitHub's own DOM stays as it rendered it.
   const sortTopRepositories = (entries, viewer, forkedRepositories) => {
     const list = entries[0]?.row.parentElement;
@@ -1743,7 +1743,7 @@ const html = (strings, ...values) => {
       const match = repositoryMatch(repository);
       return match?.[1].toLowerCase() === viewer ? match[2].toLowerCase() : undefined;
     };
-    // A fork listed anywhere names the repository it forks in every list.
+    // A fork listed anywhere is linked from the repository it forks, in every list.
     const allOwned = new Map(allEntries.filter(ownedName).map(entry => [ownedName(entry), entry.repository]));
     for (const {repository} of allEntries) {
       const match = repositoryMatch(repository);
@@ -1798,7 +1798,7 @@ const html = (strings, ...values) => {
       sortTopRepositories(entries, viewer, surfaceForks);
       if (surface.kind === "dashboard") queueRepositoryForkLookups(entries, viewer);
     }
-    // Within the lists only: what Gibbous added anywhere else left with the list it was in.
+    // Clean up within the lists only: what Gibbous added elsewhere was removed with its list.
     const rows = new Set(allEntries.map(({row}) => row));
     const controls = new Set(surfaces.map(surface => hiddenRepositoryControls.get(surface.root)?.element));
     const within = selector => surfaces.flatMap(surface => [...surface.root.querySelectorAll(selector)]);
@@ -1830,7 +1830,7 @@ const html = (strings, ...values) => {
     const title = document.getElementById("repo-title-component") ?? legacyTitle?.parentElement?.parentElement;
     if (!title) return;
     forkedIn ??= html`<span class="gibbous-forked-in text-small lh-condensed-ultra no-wrap mt-1" data-repository-hovercards-enabled="">
-      forked in <a class="Link--inTextBlock" data-hovercard-type="repository"></a>
+      your fork: <a class="Link--inTextBlock" data-hovercard-type="repository"></a>
     </span>`;
     if (forkedIn.parentElement !== title) title.append(forkedIn);
     updateFork();
@@ -2090,7 +2090,7 @@ const html = (strings, ...values) => {
     header.after(...tabs.map(({name}) => html`<div class="gibbous-tab-panel" data-tab="${name}" data-turbo="false">
       ${name === "pulls" ? pulls.map(renderMyPullRequestRow) : []}
     </div>`));
-    // The pull request list opens first; otherwise keep whatever tab was showing.
+    // Keep whatever tab was showing; otherwise open the pull request list.
     selectRepositoryTab(box, tabs.some(tab => tab.name === selected) ? selected : pulls?.length ? "pulls" : null);
   };
 
@@ -2150,8 +2150,8 @@ const html = (strings, ...values) => {
     const container = classicDashboard = existing ?? create("div", {class: "gibbous-classic-dashboard"});
     if (container.parentElement !== main) main.prepend(container);
     const render = ({pulls, issues}) => container.replaceChildren(
-      renderDashboardSection("Pull requests", `/pulls?q=${encodeURIComponent("is:open is:pr author:@me")}`, pulls, "No pull requests found, try a different filter."),
-      renderDashboardSection("Issues", `/issues?q=${encodeURIComponent("is:open is:issue involves:@me")}`, issues, "No issues found, try a different filter."),
+      renderDashboardSection("Pull requests", `/pulls?q=${encodeURIComponent("is:open is:pr author:@me")}`, pulls, "No pull requests found."),
+      renderDashboardSection("Issues", `/issues?q=${encodeURIComponent("is:open is:issue involves:@me")}`, issues, "No issues found."),
     );
     const since = new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10);
     const fetchItems = async () => {
@@ -2255,8 +2255,8 @@ const html = (strings, ...values) => {
 
   // What the page added since the last refresh, for the features whose elements can appear on any
   // page: they look only there, so a refresh costs what changed, not what the page holds. First
-  // the parser's work, then GitHub's renders. Only the topmost added elements are kept; a selector
-  // searches each one and everything in it.
+  // the parser adds elements, then GitHub renders more. Only the topmost added elements are kept;
+  // a selector searches each one and everything in it.
   let addedNodes = [];
   let addedRoots = [];
   const added = selector => addedRoots.flatMap(node => [...node.matches(selector) ? [node] : [], ...node.querySelectorAll(selector)]);
